@@ -29,6 +29,7 @@
         <h2 class="page-title">Sign in</h2>
         <p class="page-sub">Access your LicencePass digital licence.</p>
 
+        <p class="form-success" id="login-success" hidden></p>
         <form id="login-form" autocomplete="off">
           <label>Email address
             <input type="email" id="l-email" required placeholder="you@example.com"/>
@@ -36,10 +37,94 @@
           <label>Password
             <input type="password" id="l-password" required minlength="4" placeholder="••••••••"/>
           </label>
+          <label class="check-row">
+            <input type="checkbox" id="l-remember"/> Remember my email
+          </label>
           <p class="form-error" id="login-error" hidden></p>
           <button type="submit" class="btn primary login-btn">Sign in</button>
-          <p class="login-hint">Demo sign-in — any email and a 4+ character password will work.</p>
         </form>
+        <div class="auth-links">
+          <button class="link-btn" data-goto="forgot">Forgot password?</button>
+          <button class="link-btn" data-goto="register">Create an account</button>
+        </div>
+      </section>
+
+      <!-- REGISTER -->
+      <section class="page" id="page-register" hidden>
+        <h2 class="page-title">Register</h2>
+        <p class="page-sub">Create a LicencePass account.</p>
+        <form id="register-form" autocomplete="off">
+          <label>Full name
+            <input type="text" id="r-name" required placeholder="Jane Citizen"/>
+          </label>
+          <label>Email address
+            <input type="email" id="r-email" required placeholder="you@example.com"/>
+          </label>
+          <label>Password
+            <input type="password" id="r-password" required minlength="4" placeholder="••••••••"/>
+          </label>
+          <label>Confirm password
+            <input type="password" id="r-confirm" required minlength="4" placeholder="••••••••"/>
+          </label>
+          <p class="form-error" id="register-error" hidden></p>
+          <button type="submit" class="btn primary login-btn">Create account</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" data-goto="login">Back to sign in</button>
+        </div>
+      </section>
+
+      <!-- FORGOT PASSWORD -->
+      <section class="page" id="page-forgot" hidden>
+        <h2 class="page-title">Forgot password</h2>
+        <p class="page-sub">Enter your email and we'll send you a reset code.</p>
+        <form id="forgot-form" autocomplete="off">
+          <label>Email address
+            <input type="email" id="r-email" required placeholder="you@example.com"/>
+          </label>
+          <p class="form-error" id="forgot-error" hidden></p>
+          <button type="submit" class="btn primary login-btn">Send reset code</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" data-goto="login">Back to sign in</button>
+        </div>
+      </section>
+
+      <!-- RESET PASSWORD -->
+      <section class="page" id="page-reset" hidden>
+        <h2 class="page-title">Reset password</h2>
+        <p class="page-sub">Code sent ✓ — choose a new password for your account.</p>
+        <form id="reset-form" autocomplete="off">
+          <label>Email address
+            <input type="email" id="reset-email" required placeholder="you@example.com"/>
+          </label>
+          <label>New password
+            <input type="password" id="reset-password" required minlength="4" placeholder="••••••••"/>
+          </label>
+          <label>Confirm new password
+            <input type="password" id="reset-confirm" required minlength="4" placeholder="••••••••"/>
+          </label>
+          <p class="form-error" id="reset-error" hidden></p>
+          <button type="submit" class="btn primary login-btn">Reset password</button>
+        </form>
+        <div class="auth-links">
+          <button class="link-btn" data-goto="login">Back to sign in</button>
+        </div>
+      </section>
+
+      <!-- PIN -->
+      <section class="page pin-page" id="page-pin" hidden>
+        <img class="pin-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
+        <h2 class="page-title" id="pin-title">Enter your PIN</h2>
+        <p class="page-sub" id="pin-sub">Enter the 4-digit PIN you created for this account.</p>
+        <div class="pin-row">
+          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 1"/>
+          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 2"/>
+          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 3"/>
+          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 4"/>
+        </div>
+        <p class="form-error" id="pin-error" hidden></p>
+        <button class="link-btn" id="btn-pin-different">Use a different account</button>
       </section>
 
       <!-- DASHBOARD -->
