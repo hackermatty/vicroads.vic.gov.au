@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b2d5c"/>
+  <title>LicencePass | myVicRoads</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="phone">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">VP</span>
+        <div>
+          <h1>LicencePass</h1>
+          <p>myVicRoads digital licence</p>
+        </div>
+      </div>
+      <span id="header-status" class="status-pill">Verified</span>
+    </header>
+
+    <main id="main">
+      <!-- DASHBOARD -->
+      <section class="page" id="page-dashboard">
+        <h2 class="page-title">Dashboard</h2>
+        <p class="page-sub" id="dash-greeting">Welcome back</p>
+
+        <article class="licence-card mini" id="dash-card">
+          <div class="banner"></div>
+          <div class="card-body">
+            <img class="card-photo" id="dash-photo" alt="Licence photo"/>
+            <div class="card-details">
+              <span class="card-type" id="dash-type">Licence type</span>
+              <strong class="card-name" id="dash-name">—</strong>
+              <span class="card-number" id="dash-number">Licence No. —</span>
+            </div>
+          </div>
+          <footer class="card-footer">
+            <span id="dash-expiry">Valid until —</span>
+            <button class="link-btn" data-goto="licence">View licence</button>
+          </footer>
+        </article>
+
+        <div class="grid-2">
+          <div class="tile">
+            <span class="tile-label">Status</span>
+            <strong class="tile-value" id="dash-status">Active</strong>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Card class</span>
+            <strong class="tile-value" id="dash-class">C (Car)</strong>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Conditions</span>
+            <strong class="tile-value" id="dash-conditions">None</strong>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Days to expiry</span>
+            <strong class="tile-value" id="dash-days">—</strong>
+          </div>
+        </div>
+
+        <div class="notice" id="dash-notice" hidden></div>
+
+        <h3 class="section-title">Quick actions</h3>
+        <div class="quick-actions">
+          <button data-goto="licence">🪪 <span>Show licence</span></button>
+          <button data-goto="profile">✏️ <span>Edit details</span></button>
+          <button id="btn-toggle-demo">🔄 <span>Reset demo data</span></button>
+        </div>
+      </section>
+
+      <!-- LICENCE -->
+      <section class="page" id="page-licence" hidden>
+        <h2 class="page-title">Digital Licence</h2>
+        <p class="page-sub">Official evidence of your licence. Banner colour shows licence type.</p>
+
+        <div class="banner-legend">
+          <span><i class="dot learner"></i> Learner permit</span>
+          <span><i class="dot probationary"></i> Probationary</span>
+          <span><i class="dot full"></i> Driver licence</span>
+        </div>
+
+        <article class="licence-card full" id="licence-card">
+          <div class="banner"><span class="banner-text" id="card-banner-text">DRIVER LICENCE</span></div>
+          <div class="card-body">
+            <img class="card-photo" id="card-photo" alt="Licence photo"/>
+            <div class="card-details">
+              <span class="card-type" id="card-type">Victoria — Australia</span>
+              <strong class="card-name" id="card-name">—</strong>
+              <span class="card-number" id="card-number">Licence No. —</span>
+              <span class="card-class" id="card-class">Class C</span>
+            </div>
+          </div>
+          <dl class="card-grid">
+            <div><dt>Date of birth</dt><dd id="card-dob">—</dd></div>
+            <div><dt>Card expiry</dt><dd id="card-expiry">—</dd></div>
+            <div><dt>Address</dt><dd id="card-address">—</dd></div>
+            <div><dt>Conditions</dt><dd id="card-conditions">None</dd></div>
+          </dl>
+          <footer class="card-footer">
+            <span>State of Victoria</span>
+            <span id="card-serial">Serial 0000-0000</span>
+          </footer>
+        </article>
+
+        <div class="verify-note">
+          <strong>Verification code:</strong>
+          <code id="card-verify">0000 0000</code>
+          <span class="verify-hint">Regenerated on each view. Show this to an authorised officer.</span>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section class="page" id="page-profile" hidden>
+        <h2 class="page-title">Profile</h2>
+        <p class="page-sub">Account details update your digital licence.</p>
+
+        <div class="photo-block">
+          <img class="profile-photo" id="profile-photo" alt="Profile photo"/>
+          <div class="photo-actions">
+            <label class="btn primary" for="photo-input">Upload photo</label>
+            <input type="file" id="photo-input" accept="image/*" hidden/>
+            <button class="btn" id="btn-remove-photo">Remove</button>
+          </div>
+        </div>
+
+        <form id="profile-form" autocomplete="off">
+          <label>Full name
+            <input type="text" id="f-name" required placeholder="Jane Citizen"/>
+          </label>
+          <label>Date of birth
+            <input type="date" id="f-dob" required/>
+          </label>
+          <label>Licence number
+            <input type="text" id="f-number" required placeholder="01234567"/>
+          </label>
+          <label>Licence type
+            <select id="f-type" required>
+              <option value="learner">Learner permit (yellow banner)</option>
+              <option value="probationary">Probationary licence (red banner)</option>
+              <option value="full">Driver licence (blue banner)</option>
+            </select>
+          </label>
+          <label>Card class
+            <input type="text" id="f-class" placeholder="C (Car)"/>
+          </label>
+          <label>Conditions
+            <input type="text" id="f-conditions" placeholder="e.g. Glasses — or leave blank"/>
+          </label>
+          <label>Expiry date
+            <input type="date" id="f-expiry" required/>
+          </label>
+          <label>Address
+            <textarea id="f-address" rows="2" placeholder="12 Example St, Melbourne VIC 3000"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Save details</button>
+            <button type="button" class="btn" id="btn-cancel">Revert</button>
+          </div>
+          <p class="save-note" id="save-note" hidden>Saved ✓</p>
+        </form>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Main menu">
+      <button class="tab active" data-page="dashboard">
+        <span class="tab-icon">▦</span><span class="tab-label">Dashboard</span>
+      </button>
+      <button class="tab" data-page="licence">
+        <span class="tab-icon">🪪</span><span class="tab-label">Licence</span>
+      </button>
+      <button class="tab" data-page="profile">
+        <span class="tab-icon">👤</span><span class="tab-label">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
