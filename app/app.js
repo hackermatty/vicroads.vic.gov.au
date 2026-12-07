@@ -33,6 +33,10 @@ let pinEntry = "";
 let qrTimer = null;
 let qrSecondsLeft = 0;
 
+const SILHOUETTE = "data:image/svg+xml," + encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'><circle cx='50' cy='36' r='20' fill='#9aa5b1'/><path d='M12 120c0-26 17-42 38-42s38 16 38 42z' fill='#9aa5b1'/></svg>"
+);
+
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -132,14 +136,9 @@ function cardNumber() {
 }
 
 function setPhoto(img, fallbackText) {
-  if (state.photo) {
-    img.src = state.photo;
-    img.style.visibility = "visible";
-  } else {
-    img.removeAttribute("src");
-    img.style.visibility = "hidden";
-  }
-  img.alt = fallbackText;
+  img.src = state.photo || SILHOUETTE;
+  img.style.visibility = "visible";
+  img.alt = state.photo ? fallbackText : "Photo placeholder";
 }
 
 function setCheck(dotId, valId, ok, okText, badText) {
@@ -205,11 +204,6 @@ function render() {
   const adult = age !== null && age >= 18;
   const num = cardNumber();
   const displayName = state.name || "\u2014";
-
-  const status = $("header-status");
-  status.textContent = expired ? "Expired" : "Verified";
-  status.style.color = expired ? "#b91c1c" : "";
-  status.style.background = expired ? "#fdeaea" : "";
 
   document.querySelectorAll(".licence-card").forEach((c) => c.setAttribute("data-type", state.type));
 
@@ -670,16 +664,6 @@ document.querySelectorAll("#pin-pad button").forEach((btn) => {
 });
 
 $("btn-pin-different").addEventListener("click", signOut);
-
-$("btn-toggle-demo").addEventListener("click", () => {
-  if (!confirm("Reset all details and photo to the demo licence?")) return;
-  state = { ...DEMO };
-  save();
-  persistToAccount();
-  render();
-  setEditMode(false);
-  showPage("home");
-});
 
 $("btn-signout").addEventListener("click", signOut);
 

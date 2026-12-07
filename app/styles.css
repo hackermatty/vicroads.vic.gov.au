@@ -35,35 +35,22 @@ body {
   box-shadow: 0 0 40px rgba(26,32,53,.18);
 }
 
-.app-header {
-  background: var(--card);
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand-logo { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
-.brand-name { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-.status-pill {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--green);
-  background: #e6f4ec;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
 main { flex: 1; padding: 18px 16px 96px; }
 .page { animation: fade .2s ease; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 4px; }
+.page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 14px; text-align: center; }
+.page-head .page-title { text-align: left; flex: 1; margin-bottom: 0; }
+.home-greeting { text-align: left; }
+.band-title {
+  background: #efeff1;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
 .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
 .section-title { font-size: 16px; font-weight: 700; margin: 20px 0 10px; }
 
@@ -81,9 +68,9 @@ main { flex: 1; padding: 18px 16px 96px; }
 .back-arrow:active { opacity: .5; }
 
 /* Home tiles */
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.tile-list {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -91,11 +78,11 @@ main { flex: 1; padding: 18px 16px 96px; }
   background: var(--card);
   border: none;
   border-radius: 14px;
-  padding: 16px 12px;
+  padding: 14px 16px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
   font-family: inherit;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(26,32,53,.05);
@@ -103,17 +90,16 @@ main { flex: 1; padding: 18px 16px 96px; }
 }
 .tile-btn:active { background: #f1f3f7; }
 .tile-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  background: #eceef2;
+  background: var(--green);
+  flex-shrink: 0;
 }
-.tile-icon.green { background: #e6f4ec; color: var(--green); }
-.tile-label { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--navy); }
+.tile-label { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--navy); }
 
 /* Navy licence shortcut card */
 .navy-card {
@@ -134,7 +120,7 @@ main { flex: 1; padding: 18px 16px 96px; }
   text-align: left;
 }
 .navy-card:active { opacity: .9; }
-.navy-card.gradient { background: linear-gradient(135deg, #1A237E 0%, #7986CB 100%); }
+.navy-card.gradient { background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); }
 .navy-card-text { display: flex; flex-direction: column; gap: 4px; }
 .navy-card-text strong { font-size: 18px; font-weight: 700; }
 .navy-card-text span { font-size: 13px; opacity: .82; }
@@ -168,8 +154,22 @@ main { flex: 1; padding: 18px 16px 96px; }
 .menu-item:active { background: var(--bg); }
 .menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .menu-text small { font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.35; }
-.menu-icon { margin-left: auto; color: var(--navy); font-size: 15px; font-weight: 700; }
-.chev { margin-left: auto; color: #c7ccd6; font-size: 22px; line-height: 1; }
+.menu-icon { margin-left: auto; color: #9aa1ab; font-size: 15px; font-weight: 700; }
+#page-payments .menu-icon { color: var(--green); }
+.chev {
+  margin-left: auto;
+  color: #b9bec7;
+  font-size: 14px;
+  font-weight: 600;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #e3e6eb;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
 /* Licence card */
 .licence-card {
@@ -193,7 +193,13 @@ main { flex: 1; padding: 18px 16px 96px; }
 .banner-left { display: flex; flex-direction: column; min-width: 0; }
 .banner-title { font-size: 15px; font-weight: 700; line-height: 1.2; color: #fff; white-space: nowrap; }
 .banner-sub { font-size: 13px; color: #fff; }
-.banner-logo { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.banner-wordmark {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
 .licence-card[data-type="learner"] .banner-title,
 .licence-card[data-type="learner"] .banner-sub { color: var(--navy); }
 
@@ -349,7 +355,6 @@ main { flex: 1; padding: 18px 16px 96px; }
   padding: 18px;
   display: flex;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(26,32,53,.05);
   margin-bottom: 12px;
   min-height: 200px;
   align-items: center;
@@ -523,7 +528,7 @@ form input:focus, form select:focus, form textarea:focus {
   flex: 1;
   background: none;
   border: none;
-  color: #9ca3af;
+  color: #8f96a0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -532,10 +537,10 @@ form input:focus, form select:focus, form textarea:focus {
   font-size: 11px;
   cursor: pointer;
   padding: 6px 0;
-  border-radius: 10px;
+  border-radius: 12px;
 }
-.tab-icon { font-size: 19px; }
-.tab.active { color: var(--navy); font-weight: 600; }
+.tab-icon { font-size: 19px; line-height: 1; display: inline-flex; }
+.tab.active { color: #1E88E5; background: #E3F2FD; font-weight: 600; }
 
 @media (min-width: 480px) {
   body { padding: 24px 0; }
