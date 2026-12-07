@@ -311,7 +311,7 @@ document.querySelectorAll("[data-goto]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.goto;
     if (target === "forgot") {
-      $("r-email").value = $("l-email").value.trim();
+      $("forgot-email").value = $("l-email").value.trim();
       showPage("forgot");
     } else {
       showPage(target);
@@ -379,7 +379,7 @@ $("register-form").addEventListener("submit", async (e) => {
 
 $("forgot-form").addEventListener("submit", (e) => {
   e.preventDefault();
-  const email = $("r-email").value.trim().toLowerCase();
+  const email = $("forgot-email").value.trim().toLowerCase();
   if (!validEmail(email)) {
     setError("forgot-error", "Enter a valid email address.");
     return;

@@ -358,6 +358,7 @@ main { flex: 1; padding: 20px 16px 90px; }
   border-radius: 10px;
 }
 .tab-icon { font-size: 18px; }
+.tabbar[hidden] { display: none; }
 .tab.active {
   color: #fff;
   background: rgba(255,255,255,.12);
