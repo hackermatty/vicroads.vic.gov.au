@@ -159,7 +159,7 @@
 
         <div class="list-card">
           <div class="list-row">
-            <div><p class="row-label">License status</p>
+            <div><p class="row-label">Permit status</p>
               <div class="row-value"><span class="check-dot" id="dash-status-dot">✓</span><span id="dash-status">Active</span></div>
             </div>
           </div>
@@ -167,9 +167,6 @@
             <div><p class="row-label">Age status</p>
               <div class="row-value"><span class="check-dot" id="dash-age-dot">✓</span><span id="dash-age">18+ Verified</span></div>
             </div>
-          </div>
-          <div class="list-row">
-            <div><p class="row-label">Card class</p><p class="row-value" id="dash-class">C (Car)</p></div>
           </div>
           <div class="list-row">
             <div><p class="row-label">Days to expiry</p><p class="row-value" id="dash-days">—</p></div>
@@ -181,6 +178,7 @@
         <h3 class="section-title">Quick actions</h3>
         <div class="quick-actions">
           <button data-goto="licence">🪪 <span>Show licence</span><span class="chev">›</span></button>
+          <button data-goto="details">📋 <span>View details</span><span class="chev">›</span></button>
           <button data-goto="profile">✏️ <span>Edit details</span><span class="chev">›</span></button>
           <button id="btn-toggle-demo">🔄 <span>Reset demo data</span><span class="chev">›</span></button>
         </div>
@@ -188,13 +186,16 @@
 
       <!-- LICENCE -->
       <section class="page" id="page-licence" hidden>
-        <h2 class="page-title">Digital Licence</h2>
-        <p class="page-sub">Official evidence of your licence. Banner colour shows licence type.</p>
+        <div class="page-head">
+          <h2 class="page-title">Digital Licence</h2>
+          <button class="link-btn" data-goto="details">View details</button>
+        </div>
+        <p class="page-sub">Banner colour shows licence type.</p>
 
         <div class="banner-legend">
-          <span><i class="dot learner"></i> Learner permit</span>
+          <span><i class="dot learner"></i> Learner</span>
           <span><i class="dot probationary"></i> Probationary</span>
-          <span><i class="dot full"></i> Driver licence</span>
+          <span><i class="dot full"></i> Driver</span>
         </div>
 
         <article class="licence-card" id="licence-card" data-type="full">
@@ -212,55 +213,91 @@
             <div class="consent-panel">
               <p class="consent-text">Presenting a QR code allows your driver licence information to be scanned and shared.</p>
               <p class="consent-question">Do you consent to share your information?</p>
-              <div class="consent-actions" id="consent-actions">
-                <button class="btn consent-yes" id="btn-qr-yes" type="button">Yes</button>
-                <button class="btn consent-no" id="btn-qr-no" type="button">No</button>
-              </div>
+              <button class="reveal-btn" id="btn-reveal-qr" type="button">Reveal QR code</button>
               <div class="qr-result" id="qr-result" hidden>
                 <div class="qr-code" id="qr-code" aria-label="Licence QR code"></div>
                 <p class="qr-status" id="qr-status">Sharing enabled</p>
               </div>
             </div>
           </div>
-          <div class="card-details-list">
-            <div class="list-row">
-              <div><p class="row-label">License type</p>
-                <div class="row-value"><span id="card-class">C (Car)</span><span class="type-badge" id="card-type-badge" hidden>P</span></div>
-              </div>
+          <div class="licence-name" id="card-name">—</div>
+
+          <div class="tabs" id="card-tabs">
+            <button class="tab-pill active" data-tab="licence">Licence</button>
+            <button class="tab-pill" data-tab="identity">Identity</button>
+            <button class="tab-pill" data-tab="age">Age</button>
+          </div>
+
+          <div class="tab-pane" id="tab-licence">
+            <div class="detail-row"><span class="row-label">Permit number</span><span class="row-value" id="tl-number">—</span></div>
+            <div class="detail-row"><span class="row-label">Expiry</span><span class="row-value" id="tl-expiry">—</span></div>
+            <div class="detail-row"><span class="row-label">Permit type</span><span class="row-value"><span id="tl-klass">—</span><span class="type-badge" id="tl-badge" hidden>P</span></span></div>
+            <div class="detail-row"><span class="row-label">Date of birth</span><span class="row-value" id="tl-dob">—</span></div>
+            <div class="detail-row"><span class="row-label">Address</span><span class="row-value right" id="tl-address">—</span></div>
+          </div>
+
+          <div class="tab-pane" id="tab-identity" hidden>
+            <div class="detail-row"><span class="row-label">Full name</span><span class="row-value right" id="ti-name">—</span></div>
+            <div class="detail-row"><span class="row-label">Date of birth</span><span class="row-value" id="ti-dob">—</span></div>
+            <div class="detail-row"><span class="row-label">Address</span><span class="row-value right" id="ti-address">—</span></div>
+            <div class="detail-row"><span class="row-label">Card number</span><span class="row-value" id="ti-cardnum">—</span></div>
+          </div>
+
+          <div class="tab-pane" id="tab-age" hidden>
+            <div class="detail-row"><span class="row-label">Age status</span>
+              <span class="row-value"><span class="check-dot" id="ta-age-dot">✓</span><span id="ta-age">18+ Verified</span></span>
             </div>
-            <div class="list-row">
-              <div><p class="row-label">Date of birth</p><p class="row-value" id="card-dob">—</p></div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">Proficiency</p>
-                <div class="row-value"><span class="type-badge" id="card-prof-badge" hidden>P</span><span id="card-proficiency">—</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">License status</p>
-                <div class="row-value"><span class="check-dot" id="card-status-dot">✓</span><span id="card-status">Valid</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">Age status</p>
-                <div class="row-value"><span class="check-dot" id="card-age-dot">✓</span><span id="card-age">18+ Verified</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">Card expiry</p><p class="row-value" id="card-expiry">—</p></div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">Address</p><p class="row-value" id="card-address">—</p></div>
-            </div>
-            <div class="list-row">
-              <div><p class="row-label">Conditions</p><p class="row-value" id="card-conditions">None</p></div>
-            </div>
-            <div class="list-row verify-row">
-              <div><p class="row-label">Verification code</p><p class="row-value verify-code" id="card-verify">0000 0000</p></div>
-              <span class="verify-hint">Regenerated on each view</span>
-            </div>
+            <div class="detail-row"><span class="row-label">Date of birth</span><span class="row-value" id="ta-dob">—</span></div>
+            <div class="detail-row"><span class="row-label">Age</span><span class="row-value" id="ta-years">—</span></div>
           </div>
         </article>
+      </section>
+
+      <!-- VIEW DETAILS -->
+      <section class="page" id="page-details" hidden>
+        <div class="page-head">
+          <button class="back-arrow" data-goto="licence" aria-label="Back">‹</button>
+          <h2 class="page-title">View details</h2>
+        </div>
+
+        <div class="list-card">
+          <div class="detail-row divided">
+            <span class="row-label">Permit status</span>
+            <span class="row-value"><span class="check-dot" id="vd-status-dot">✓</span><span id="vd-status">Current</span></span>
+          </div>
+          <div class="detail-row divided">
+            <span class="row-label">Proficiency</span>
+            <span class="row-value"><span class="type-badge" id="vd-badge" hidden>P</span><span id="vd-proficiency">—</span></span>
+          </div>
+          <div class="detail-row divided">
+            <span class="row-label">Issue date</span>
+            <span class="row-value" id="vd-issue">—</span>
+          </div>
+          <div class="detail-row divided" id="vd-p1-row">
+            <span class="row-label">P1 end date</span>
+            <span class="row-value" id="vd-p1end">—</span>
+          </div>
+          <div class="detail-row divided">
+            <span class="row-label">Expiry</span>
+            <span class="row-value" id="vd-expiry">—</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Other details</h3>
+        <div class="list-card">
+          <div class="detail-row divided top-aligned">
+            <span class="row-label">Conditions</span>
+            <span class="row-value right" id="vd-conditions">None</span>
+          </div>
+          <div class="detail-row divided">
+            <span class="row-label">Card number</span>
+            <span class="row-value"><span id="vd-cardnum">—</span><button class="eye-btn" id="btn-eye" type="button" aria-label="Show or hide card number">👁</button></span>
+          </div>
+          <div class="detail-row divided top-aligned">
+            <span class="row-label">Victoria Police barcode</span>
+            <span class="row-value right"><span class="barcode" id="vd-barcode" aria-label="Barcode"></span></span>
+          </div>
+        </div>
       </section>
 
       <!-- PROFILE -->
@@ -284,7 +321,7 @@
           <label>Date of birth
             <input type="date" id="f-dob" required/>
           </label>
-          <label>Licence number
+          <label>Permit number
             <input type="text" id="f-number" required placeholder="01234567"/>
           </label>
           <label>Licence type
@@ -294,11 +331,14 @@
               <option value="full">Driver licence (blue banner)</option>
             </select>
           </label>
-          <label>Card class
-            <input type="text" id="f-class" placeholder="C (Car)"/>
+          <label>Permit class
+            <input type="text" id="f-class" placeholder="Car"/>
+          </label>
+          <label>Issue date
+            <input type="date" id="f-issue"/>
           </label>
           <label>Conditions
-            <input type="text" id="f-conditions" placeholder="e.g. Glasses — or leave blank"/>
+            <input type="text" id="f-conditions" placeholder="e.g. Corrective lenses required"/>
           </label>
           <label>Expiry date
             <input type="date" id="f-expiry" required/>

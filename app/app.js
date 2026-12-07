@@ -4,9 +4,9 @@ const ACCOUNTS_KEY = "licencepass.accounts";
 const REMEMBER_KEY = "licencepass.remember";
 
 const TYPES = {
-  learner: { banner: "LEARNER PERMIT", badge: "L", badgeClass: "learner", proficiency: "Learner Driver" },
-  probationary: { banner: "PROBATIONARY DRIVERS LICENSE", badge: "P", badgeClass: "", proficiency: "Probationary Driver" },
-  full: { banner: "DRIVER LICENCE", badge: "", badgeClass: "", proficiency: "Full Driver" },
+  learner: { banner: "LEARNER PERMIT", badge: "L", badgeClass: "learner", proficiency: "Learner" },
+  probationary: { banner: "PROBATIONARY DRIVER LICENCE", badge: "P", badgeClass: "", proficiency: "P1 Probationary" },
+  full: { banner: "DRIVER LICENCE", badge: "", badgeClass: "", proficiency: "Open" },
 };
 
 const DEMO = {
@@ -14,7 +14,8 @@ const DEMO = {
   dob: "1998-04-12",
   number: "01234567",
   type: "full",
-  klass: "C (Car)",
+  klass: "Car",
+  issue: "2026-01-03",
   conditions: "",
   expiry: "2028-04-12",
   address: "12 Example St, Melbourne VIC 3000",
@@ -109,8 +110,20 @@ function ageInYears(iso) {
   if (!iso) return null;
   const d = new Date(iso + "T00:00:00");
   if (isNaN(d)) return null;
-  const diff = new Date() - d;
-  return Math.floor(diff / (365.25 * 86400000));
+  return Math.floor((new Date() - d) / (365.25 * 86400000));
+}
+
+function plusYears(iso, years) {
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return "";
+  d.setFullYear(d.getFullYear() + years);
+  return d.toISOString().slice(0, 10);
+}
+
+function cardNumber() {
+  const prefix = state.type === "probationary" ? "P" : state.type === "learner" ? "L" : "";
+  return prefix + (state.number || "");
 }
 
 function setPhoto(img, fallbackText) {
@@ -124,13 +137,46 @@ function setPhoto(img, fallbackText) {
   img.alt = fallbackText;
 }
 
-function setCheck(id, ok, okText, badText) {
-  const dot = $(id + "-dot");
-  const val = $(id);
+function setCheck(dotId, valId, ok, okText, badText) {
+  const dot = $(dotId);
+  const val = $(valId);
   if (!dot || !val) return;
-  dot.textContent = "✓";
   dot.classList.toggle("bad", !ok);
   val.textContent = ok ? okText : badText;
+}
+
+function setBadge(id, text) {
+  const el = $(id);
+  if (!el) return;
+  const t = TYPES[state.type] || TYPES.full;
+  if (t.badge) {
+    el.hidden = false;
+    el.textContent = t.badge;
+    el.className = "type-badge " + t.badgeClass;
+  } else {
+    el.hidden = true;
+  }
+}
+
+function buildBarcode(seed) {
+  let h = 5381;
+  for (let i = 0; i < seed.length; i++) h = (Math.imul(h, 33) ^ seed.charCodeAt(i)) >>> 0;
+  const rand = () => {
+    h ^= h << 13; h >>>= 0;
+    h ^= h >>> 17;
+    h ^= h << 5; h >>>= 0;
+    return h / 4294967296;
+  };
+  const host = $("vd-barcode");
+  host.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 40; i++) {
+    const bar = document.createElement("i");
+    bar.style.flexGrow = (1 + Math.floor(rand() * 3)).toFixed(0);
+    if (i % 2 === 1) bar.style.visibility = "hidden";
+    frag.appendChild(bar);
+  }
+  host.appendChild(frag);
 }
 
 function render() {
@@ -138,6 +184,7 @@ function render() {
   const expired = (daysUntil(state.expiry) ?? 1) < 0;
   const age = ageInYears(state.dob);
   const adult = age !== null && age >= 18;
+  const num = cardNumber();
 
   $("header-status").textContent = expired ? "Expired" : "Verified";
   $("header-status").style.color = expired ? "#b91c1c" : "";
@@ -147,14 +194,12 @@ function render() {
 
   $("dash-type").textContent = t.banner;
   $("dash-name").textContent = state.name || "—";
-  $("dash-number").textContent = "Licence No. " + (state.number || "—");
+  $("dash-number").textContent = "Permit No. " + (state.number || "—");
   $("dash-expiry").textContent = "Valid until " + fmtDate(state.expiry);
-  $("dash-class").textContent = state.klass || "—";
   const days = daysUntil(state.expiry);
   $("dash-days").textContent = days === null ? "—" : (days >= 0 ? days : "Expired");
-
-  setCheck("dash-status", !expired, "Active", "Expired");
-  setCheck("dash-age", adult, adult ? "18+ Verified" : "Checked", "Under 18");
+  setCheck("dash-status-dot", "dash-status", !expired, "Active", "Expired");
+  setCheck("dash-age-dot", "dash-age", adult, "18+ Verified", "Under 18");
 
   const notice = $("dash-notice");
   if (days !== null && days >= 0 && days <= 60) {
@@ -170,30 +215,31 @@ function render() {
   $("dash-greeting").textContent = "Welcome back, " + (state.name.split(" ")[0] || "there");
 
   $("card-banner-text").textContent = t.banner;
-  $("card-class").textContent = state.klass || "—";
-  const badge = $("card-type-badge");
-  if (t.badge) {
-    badge.hidden = false;
-    badge.textContent = t.badge;
-    badge.className = "type-badge " + t.badgeClass;
-  } else {
-    badge.hidden = true;
-  }
-  $("card-dob").textContent = fmtDate(state.dob);
-  const profBadge = $("card-prof-badge");
-  if (t.badge) {
-    profBadge.hidden = false;
-    profBadge.textContent = t.badge;
-    profBadge.className = "type-badge " + t.badgeClass;
-  } else {
-    profBadge.hidden = true;
-  }
-  $("card-proficiency").textContent = t.proficiency;
-  setCheck("card-status", !expired, "Valid", "Expired");
-  setCheck("card-age", adult, adult ? "18+ Verified" : "Under 18", "Under 18");
-  $("card-expiry").textContent = fmtDate(state.expiry);
-  $("card-address").textContent = state.address || "—";
-  $("card-conditions").textContent = state.conditions || "None";
+  $("tl-number").textContent = state.number || "—";
+  $("tl-expiry").textContent = fmtDate(state.expiry);
+  $("tl-klass").textContent = state.klass || "—";
+  setBadge("tl-badge", t.badge);
+  $("tl-dob").textContent = fmtDate(state.dob);
+  $("tl-address").textContent = state.address || "—";
+  $("ti-name").textContent = (state.name || "—").toUpperCase();
+  $("ti-dob").textContent = fmtDate(state.dob);
+  $("ti-address").textContent = state.address || "—";
+  $("ti-cardnum").textContent = num;
+  setCheck("ta-age-dot", "ta-age", adult, "18+ Verified", "Under 18");
+  $("ta-dob").textContent = fmtDate(state.dob);
+  $("ta-years").textContent = age === null ? "—" : age + " years";
+
+  setCheck("vd-status-dot", "vd-status", !expired, "Current", "Expired");
+  setBadge("vd-badge", t.badge);
+  $("vd-proficiency").textContent = t.proficiency;
+  $("vd-issue").textContent = fmtDate(state.issue);
+  const p1end = plusYears(state.issue, 1);
+  $("vd-p1-row").hidden = !(state.type === "probationary" && p1end);
+  $("vd-p1end").textContent = fmtDate(p1end);
+  $("vd-expiry").textContent = fmtDate(state.expiry);
+  $("vd-conditions").textContent = state.conditions ? "C " + state.conditions : "None";
+  $("vd-cardnum").textContent = num;
+  buildBarcode(num);
 
   const f = $("profile-form");
   f.elements["f-name"].value = state.name;
@@ -201,23 +247,13 @@ function render() {
   f.elements["f-number"].value = state.number;
   f.elements["f-type"].value = state.type;
   f.elements["f-class"].value = state.klass;
+  f.elements["f-issue"].value = state.issue || "";
   f.elements["f-conditions"].value = state.conditions;
   f.elements["f-expiry"].value = state.expiry;
   f.elements["f-address"].value = state.address;
 
   setPhoto($("card-photo"), state.name + " licence photo");
   setPhoto($("profile-photo"), state.name + " profile photo");
-}
-
-let verifyTimer = null;
-function rotateVerify() {
-  const code = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join("");
-  $("card-verify").textContent = code.slice(0, 4) + " " + code.slice(4);
-}
-function startVerify() {
-  rotateVerify();
-  clearInterval(verifyTimer);
-  verifyTimer = setInterval(rotateVerify, 30000);
 }
 
 function buildQr(seed) {
@@ -263,7 +299,7 @@ function buildQr(seed) {
   host.appendChild(frag);
 }
 
-const APP_PAGES = ["dashboard", "licence", "profile"];
+const APP_PAGES = ["dashboard", "details", "licence", "profile"];
 const AUTH_PAGES = ["login", "register", "forgot", "reset", "pin"];
 
 function showPage(name) {
@@ -274,8 +310,8 @@ function showPage(name) {
   $("tabbar").hidden = AUTH_PAGES.includes(name);
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.page === name));
   if (name === "licence") {
-    startVerify();
-    $("qr-result").hidden = true;
+    hideQr();
+    selectTab("licence");
   }
   if (name === "pin") resetPinEntry();
   if (name === "login") {
@@ -310,7 +346,6 @@ function resetPinEntry() {
   pinFirst = "";
   pinEntry = "";
   $("pin-error").hidden = true;
-  $("pin-title").textContent = pinMode === "setup" ? "Create your PIN" : "Enter your PIN";
   $("pin-sub").textContent = pinMode === "setup"
     ? "Choose a 4-digit PIN to secure your licence"
     : "Enter your PIN to continue";
@@ -373,6 +408,20 @@ async function signOut() {
   showPage("login");
 }
 
+function hideQr() {
+  $("qr-result").hidden = true;
+  $("btn-reveal-qr").textContent = "Reveal QR code";
+}
+
+function selectTab(name) {
+  document.querySelectorAll("#card-tabs .tab-pill").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+  ["licence", "identity", "age"].forEach((p) => {
+    $("tab-" + p).hidden = p !== name;
+  });
+}
+
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => showPage(tab.dataset.page));
 });
@@ -386,6 +435,26 @@ document.querySelectorAll("[data-goto]").forEach((btn) => {
       showPage(target);
     }
   });
+});
+
+document.querySelectorAll("#card-tabs .tab-pill").forEach((pill) => {
+  pill.addEventListener("click", () => selectTab(pill.dataset.tab));
+});
+
+$("btn-reveal-qr").addEventListener("click", () => {
+  if ($("qr-result").hidden) {
+    buildQr((state.number || "0000") + "|" + state.name);
+    $("qr-status").textContent = "Sharing enabled";
+    $("qr-result").hidden = false;
+    $("btn-reveal-qr").textContent = "Hide QR code";
+  } else {
+    hideQr();
+  }
+});
+
+$("btn-eye").addEventListener("click", () => {
+  const val = $("vd-cardnum");
+  val.textContent = val.textContent.includes("•") ? cardNumber() : "•".repeat(Math.min(8, cardNumber().length || 8));
 });
 
 $("login-form").addEventListener("submit", async (e) => {
@@ -502,16 +571,6 @@ document.querySelectorAll("#pin-pad button").forEach((btn) => {
 
 $("btn-pin-different").addEventListener("click", signOut);
 
-$("btn-qr-yes").addEventListener("click", () => {
-  buildQr((state.number || "0000") + "|" + state.name);
-  $("qr-status").textContent = "Sharing enabled";
-  $("qr-result").hidden = false;
-});
-
-$("btn-qr-no").addEventListener("click", () => {
-  $("qr-result").hidden = true;
-});
-
 $("profile-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target;
@@ -522,6 +581,7 @@ $("profile-form").addEventListener("submit", (e) => {
     number: f.elements["f-number"].value.trim(),
     type: f.elements["f-type"].value,
     klass: f.elements["f-class"].value.trim(),
+    issue: f.elements["f-issue"].value,
     conditions: f.elements["f-conditions"].value.trim(),
     expiry: f.elements["f-expiry"].value,
     address: f.elements["f-address"].value.trim(),
