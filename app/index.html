@@ -3,20 +3,17 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <meta name="theme-color" content="#0b2d5c"/>
-  <title>LicencePass | myVicRoads</title>
+  <meta name="theme-color" content="#1A2035"/>
+  <title>myVicRoads</title>
   <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
-  <noscript><p style="padding:16px;text-align:center">LicencePass needs JavaScript enabled to run.</p></noscript>
+  <noscript><p style="padding:16px;text-align:center">myVicRoads needs JavaScript enabled to run.</p></noscript>
   <div class="phone">
     <header class="app-header">
       <div class="brand">
-        <span class="brand-badge">VP</span>
-        <div>
-          <h1>LicencePass</h1>
-          <p>myVicRoads digital licence</p>
-        </div>
+        <img class="brand-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
+        <span class="brand-name">myVicRoads</span>
       </div>
       <span id="header-status" class="status-pill">Verified</span>
     </header>
@@ -24,11 +21,9 @@
     <main id="main">
       <!-- LOGIN -->
       <section class="page login-page" id="page-login">
-        <div class="login-hero">
-          <img class="login-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
-        </div>
-        <h2 class="page-title">Sign in</h2>
-        <p class="page-sub">Access your LicencePass digital licence.</p>
+        <img class="login-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
+        <h2 class="page-title">myVicRoads</h2>
+        <p class="page-sub">Sign in to access your digital licence.</p>
 
         <p class="form-success" id="login-success" hidden></p>
         <form id="login-form" autocomplete="off">
@@ -52,8 +47,8 @@
 
       <!-- REGISTER -->
       <section class="page" id="page-register" hidden>
-        <h2 class="page-title">Register</h2>
-        <p class="page-sub">Create a LicencePass account.</p>
+        <h2 class="page-title">Create account</h2>
+        <p class="page-sub">Register to use myVicRoads.</p>
         <form id="register-form" autocomplete="off">
           <label>Full name
             <input type="text" id="r-name" required placeholder="Jane Citizen"/>
@@ -115,56 +110,69 @@
 
       <!-- PIN -->
       <section class="page pin-page" id="page-pin" hidden>
-        <img class="pin-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
-        <h2 class="page-title" id="pin-title">Enter your PIN</h2>
-        <p class="page-sub" id="pin-sub">Enter the 4-digit PIN you created for this account.</p>
-        <div class="pin-row">
-          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 1"/>
-          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 2"/>
-          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 3"/>
-          <input class="pin-box" type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="PIN digit 4"/>
+        <span class="pin-wordmark">VicRoads</span>
+        <p class="pin-sub" id="pin-sub">Enter your PIN to continue</p>
+        <h2 class="pin-title" id="pin-title" hidden>Enter your PIN</h2>
+        <div class="pin-dots" id="pin-dots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
         </div>
         <p class="form-error" id="pin-error" hidden></p>
+        <div class="pin-pad" id="pin-pad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="" disabled></button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="del" aria-label="Delete">⌫</button>
+        </div>
         <button class="link-btn" id="btn-pin-different">Use a different account</button>
       </section>
 
       <!-- DASHBOARD -->
-      <section class="page" id="page-dashboard">
-        <h2 class="page-title">Dashboard</h2>
-        <p class="page-sub" id="dash-greeting">Welcome back</p>
+      <section class="page" id="page-dashboard" hidden>
+        <h2 class="page-title" id="dash-greeting">Welcome back</h2>
+        <p class="page-sub">Your licence at a glance.</p>
 
-        <article class="licence-card mini" id="dash-card">
-          <div class="banner"></div>
-          <div class="card-body">
-            <img class="card-photo" id="dash-photo" alt="Licence photo"/>
-            <div class="card-details">
-              <span class="card-type" id="dash-type">Licence type</span>
-              <strong class="card-name" id="dash-name">—</strong>
-              <span class="card-number" id="dash-number">Licence No. —</span>
+        <article class="licence-card mini" id="dash-card" data-type="full">
+          <div class="banner">
+            <div class="banner-left">
+              <span class="banner-title" id="dash-type">DRIVER LICENCE</span>
+              <span class="banner-sub">Victoria Australia</span>
             </div>
+            <img class="banner-logo" src="assets/logo.jpg" alt=""/>
           </div>
-          <footer class="card-footer">
-            <span id="dash-expiry">Valid until —</span>
-            <button class="link-btn" data-goto="licence">View licence</button>
-          </footer>
+          <div class="mini-body">
+            <strong class="mini-name" id="dash-name">—</strong>
+            <span class="mini-line" id="dash-number">Licence No. —</span>
+            <span class="mini-line" id="dash-expiry">Valid until —</span>
+          </div>
         </article>
 
-        <div class="grid-2">
-          <div class="tile">
-            <span class="tile-label">Status</span>
-            <strong class="tile-value" id="dash-status">Active</strong>
+        <div class="list-card">
+          <div class="list-row">
+            <div><p class="row-label">License status</p>
+              <div class="row-value"><span class="check-dot" id="dash-status-dot">✓</span><span id="dash-status">Active</span></div>
+            </div>
           </div>
-          <div class="tile">
-            <span class="tile-label">Card class</span>
-            <strong class="tile-value" id="dash-class">C (Car)</strong>
+          <div class="list-row">
+            <div><p class="row-label">Age status</p>
+              <div class="row-value"><span class="check-dot" id="dash-age-dot">✓</span><span id="dash-age">18+ Verified</span></div>
+            </div>
           </div>
-          <div class="tile">
-            <span class="tile-label">Conditions</span>
-            <strong class="tile-value" id="dash-conditions">None</strong>
+          <div class="list-row">
+            <div><p class="row-label">Card class</p><p class="row-value" id="dash-class">C (Car)</p></div>
           </div>
-          <div class="tile">
-            <span class="tile-label">Days to expiry</span>
-            <strong class="tile-value" id="dash-days">—</strong>
+          <div class="list-row">
+            <div><p class="row-label">Days to expiry</p><p class="row-value" id="dash-days">—</p></div>
           </div>
         </div>
 
@@ -172,9 +180,9 @@
 
         <h3 class="section-title">Quick actions</h3>
         <div class="quick-actions">
-          <button data-goto="licence">🪪 <span>Show licence</span></button>
-          <button data-goto="profile">✏️ <span>Edit details</span></button>
-          <button id="btn-toggle-demo">🔄 <span>Reset demo data</span></button>
+          <button data-goto="licence">🪪 <span>Show licence</span><span class="chev">›</span></button>
+          <button data-goto="profile">✏️ <span>Edit details</span><span class="chev">›</span></button>
+          <button id="btn-toggle-demo">🔄 <span>Reset demo data</span><span class="chev">›</span></button>
         </div>
       </section>
 
@@ -189,34 +197,70 @@
           <span><i class="dot full"></i> Driver licence</span>
         </div>
 
-        <article class="licence-card full" id="licence-card">
-          <div class="banner"><span class="banner-text" id="card-banner-text">DRIVER LICENCE</span></div>
+        <article class="licence-card" id="licence-card" data-type="full">
+          <div class="banner">
+            <div class="banner-left">
+              <span class="banner-title" id="card-banner-text">DRIVER LICENCE</span>
+              <span class="banner-sub">Victoria Australia</span>
+            </div>
+            <img class="banner-logo" src="assets/logo.jpg" alt="VicRoads logo"/>
+          </div>
           <div class="card-body">
-            <img class="card-photo" id="card-photo" alt="Licence photo"/>
-            <div class="card-details">
-              <span class="card-type" id="card-type">Victoria — Australia</span>
-              <strong class="card-name" id="card-name">—</strong>
-              <span class="card-number" id="card-number">Licence No. —</span>
-              <span class="card-class" id="card-class">Class C</span>
+            <div class="card-photo-wrap">
+              <img class="card-photo" id="card-photo" alt="Licence photo"/>
+            </div>
+            <div class="consent-panel">
+              <p class="consent-text">Presenting a QR code allows your driver licence information to be scanned and shared.</p>
+              <p class="consent-question">Do you consent to share your information?</p>
+              <div class="consent-actions" id="consent-actions">
+                <button class="btn consent-yes" id="btn-qr-yes" type="button">Yes</button>
+                <button class="btn consent-no" id="btn-qr-no" type="button">No</button>
+              </div>
+              <div class="qr-result" id="qr-result" hidden>
+                <div class="qr-code" id="qr-code" aria-label="Licence QR code"></div>
+                <p class="qr-status" id="qr-status">Sharing enabled</p>
+              </div>
             </div>
           </div>
-          <dl class="card-grid">
-            <div><dt>Date of birth</dt><dd id="card-dob">—</dd></div>
-            <div><dt>Card expiry</dt><dd id="card-expiry">—</dd></div>
-            <div><dt>Address</dt><dd id="card-address">—</dd></div>
-            <div><dt>Conditions</dt><dd id="card-conditions">None</dd></div>
-          </dl>
-          <footer class="card-footer">
-            <span>State of Victoria</span>
-            <span id="card-serial">Serial 0000-0000</span>
-          </footer>
+          <div class="card-details-list">
+            <div class="list-row">
+              <div><p class="row-label">License type</p>
+                <div class="row-value"><span id="card-class">C (Car)</span><span class="type-badge" id="card-type-badge" hidden>P</span></div>
+              </div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Date of birth</p><p class="row-value" id="card-dob">—</p></div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Proficiency</p>
+                <div class="row-value"><span class="type-badge" id="card-prof-badge" hidden>P</span><span id="card-proficiency">—</span></div>
+              </div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">License status</p>
+                <div class="row-value"><span class="check-dot" id="card-status-dot">✓</span><span id="card-status">Valid</span></div>
+              </div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Age status</p>
+                <div class="row-value"><span class="check-dot" id="card-age-dot">✓</span><span id="card-age">18+ Verified</span></div>
+              </div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Card expiry</p><p class="row-value" id="card-expiry">—</p></div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Address</p><p class="row-value" id="card-address">—</p></div>
+            </div>
+            <div class="list-row">
+              <div><p class="row-label">Conditions</p><p class="row-value" id="card-conditions">None</p></div>
+            </div>
+            <div class="list-row verify-row">
+              <div><p class="row-label">Verification code</p><p class="row-value verify-code" id="card-verify">0000 0000</p></div>
+              <span class="verify-hint">Regenerated on each view</span>
+            </div>
+          </div>
         </article>
-
-        <div class="verify-note">
-          <strong>Verification code:</strong>
-          <code id="card-verify">0000 0000</code>
-          <span class="verify-hint">Regenerated on each view. Show this to an authorised officer.</span>
-        </div>
       </section>
 
       <!-- PROFILE -->
