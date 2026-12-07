@@ -1,4 +1,5 @@
 const STORAGE_KEY = "licencepass.v1";
+const SESSION_KEY = "licencepass.session";
 
 const TYPES = {
   learner: { label: "Learner permit", banner: "LEARNER PERMIT" },
@@ -130,12 +131,41 @@ function startVerify() {
 }
 
 function showPage(name) {
-  ["dashboard", "licence", "profile"].forEach((p) => {
+  const pages = name === "login" ? [] : ["dashboard", "licence", "profile"];
+  pages.forEach((p) => {
     $("page-" + p).hidden = p !== name;
   });
+  $("page-login").hidden = name !== "login";
+  $("tabbar").hidden = name === "login";
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.page === name));
   if (name === "licence") startVerify();
+  if (name === "login") {
+    $("login-form").reset();
+    $("login-error").hidden = true;
+  }
   window.scrollTo(0, 0);
+}
+
+function signedIn() {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function signIn() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, "1");
+  } catch (e) { /* session-only sign-in is best effort */ }
+  showPage("dashboard");
+}
+
+function signOut() {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch (e) { /* nothing to clear */ }
+  showPage("login");
 }
 
 document.querySelectorAll(".tab").forEach((tab) => {
@@ -198,5 +228,28 @@ $("btn-toggle-demo").addEventListener("click", () => {
   save();
   render();
 });
+
+render();
+showPage(signedIn() ? "dashboard" : "login");
+
+$("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("l-email").value.trim();
+  const password = $("l-password").value;
+  const err = $("login-error");
+  if (!email || !email.includes("@")) {
+    err.textContent = "Enter a valid email address.";
+    err.hidden = false;
+    return;
+  }
+  if (password.length < 4) {
+    err.textContent = "Password must be at least 4 characters.";
+    err.hidden = false;
+    return;
+  }
+  signIn();
+});
+
+$("btn-signout").addEventListener("click", signOut);
 
 render();

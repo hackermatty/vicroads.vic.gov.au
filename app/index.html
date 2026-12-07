@@ -21,6 +21,27 @@
     </header>
 
     <main id="main">
+      <!-- LOGIN -->
+      <section class="page login-page" id="page-login" hidden>
+        <div class="login-hero">
+          <img class="login-logo" src="assets/logo.jpg" alt="myVicRoads logo"/>
+        </div>
+        <h2 class="page-title">Sign in</h2>
+        <p class="page-sub">Access your LicencePass digital licence.</p>
+
+        <form id="login-form" autocomplete="off">
+          <label>Email address
+            <input type="email" id="l-email" required placeholder="you@example.com"/>
+          </label>
+          <label>Password
+            <input type="password" id="l-password" required minlength="4" placeholder="••••••••"/>
+          </label>
+          <p class="form-error" id="login-error" hidden></p>
+          <button type="submit" class="btn primary login-btn">Sign in</button>
+          <p class="login-hint">Demo sign-in — any email and a 4+ character password will work.</p>
+        </form>
+      </section>
+
       <!-- DASHBOARD -->
       <section class="page" id="page-dashboard">
         <h2 class="page-title">Dashboard</h2>
@@ -162,10 +183,12 @@
           </div>
           <p class="save-note" id="save-note" hidden>Saved ✓</p>
         </form>
+
+        <button class="btn signout-btn" id="btn-signout">Sign out</button>
       </section>
     </main>
 
-    <nav class="tabbar" aria-label="Main menu">
+    <nav class="tabbar" id="tabbar" aria-label="Main menu" hidden>
       <button class="tab active" data-page="dashboard">
         <span class="tab-icon">▦</span><span class="tab-label">Dashboard</span>
       </button>
