@@ -3,6 +3,9 @@ const SESSION_KEY = "licencepass.session";
 const ACCOUNTS_KEY = "licencepass.accounts";
 const REMEMBER_KEY = "licencepass.remember";
 
+const VERIFY_URL = "https://vicroads.vercel.app/";
+const QR_TTL_SECONDS = 120;
+
 const TYPES = {
   learner: { banner: "LEARNER PERMIT", badge: "L", badgeClass: "learner", proficiency: "Learner" },
   probationary: { banner: "PROBATIONARY DRIVER LICENCE", badge: "P", badgeClass: "", proficiency: "P1 Probationary" },
@@ -13,7 +16,7 @@ const DEMO = {
   name: "Jane Citizen",
   dob: "1998-04-12",
   number: "01234567",
-  type: "full",
+  type: "probationary",
   klass: "Car",
   issue: "2026-01-03",
   conditions: "",
@@ -27,6 +30,8 @@ let pinAttempts = 0;
 let pinMode = "verify";
 let pinFirst = "";
 let pinEntry = "";
+let qrTimer = null;
+let qrSecondsLeft = 0;
 
 function load() {
   try {
@@ -94,9 +99,9 @@ async function setPinHash(email, hash) {
 }
 
 function fmtDate(iso) {
-  if (!iso) return "—";
+  if (!iso) return "\u2014";
   const d = new Date(iso + "T00:00:00");
-  return isNaN(d) ? "—" : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+  return isNaN(d) ? "\u2014" : d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function daysUntil(iso) {
@@ -145,7 +150,7 @@ function setCheck(dotId, valId, ok, okText, badText) {
   val.textContent = ok ? okText : badText;
 }
 
-function setBadge(id, text) {
+function setBadge(id) {
   const el = $(id);
   if (!el) return;
   const t = TYPES[state.type] || TYPES.full;
@@ -168,6 +173,7 @@ function buildBarcode(seed) {
     return h / 4294967296;
   };
   const host = $("vd-barcode");
+  if (!host) return;
   host.innerHTML = "";
   const frag = document.createDocumentFragment();
   for (let i = 0; i < 40; i++) {
@@ -179,68 +185,7 @@ function buildBarcode(seed) {
   host.appendChild(frag);
 }
 
-function render() {
-  const t = TYPES[state.type] || TYPES.full;
-  const expired = (daysUntil(state.expiry) ?? 1) < 0;
-  const age = ageInYears(state.dob);
-  const adult = age !== null && age >= 18;
-  const num = cardNumber();
-
-  $("header-status").textContent = expired ? "Expired" : "Verified";
-  $("header-status").style.color = expired ? "#b91c1c" : "";
-  $("header-status").style.background = expired ? "#fdeaea" : "";
-
-  document.querySelectorAll(".licence-card").forEach((c) => c.setAttribute("data-type", state.type));
-
-  $("dash-type").textContent = t.banner;
-  $("dash-name").textContent = state.name || "—";
-  $("dash-number").textContent = "Permit No. " + (state.number || "—");
-  $("dash-expiry").textContent = "Valid until " + fmtDate(state.expiry);
-  const days = daysUntil(state.expiry);
-  $("dash-days").textContent = days === null ? "—" : (days >= 0 ? days : "Expired");
-  setCheck("dash-status-dot", "dash-status", !expired, "Active", "Expired");
-  setCheck("dash-age-dot", "dash-age", adult, "18+ Verified", "Under 18");
-
-  const notice = $("dash-notice");
-  if (days !== null && days >= 0 && days <= 60) {
-    notice.hidden = false;
-    notice.textContent = "⚠ Your licence expires in " + days + " day" + (days === 1 ? "" : "s") + " (" + fmtDate(state.expiry) + "). Renew before it expires.";
-  } else if (expired) {
-    notice.hidden = false;
-    notice.textContent = "⚠ Your licence expired on " + fmtDate(state.expiry) + ". Update your details in Profile.";
-  } else {
-    notice.hidden = true;
-  }
-
-  $("dash-greeting").textContent = "Welcome back, " + (state.name.split(" ")[0] || "there");
-
-  $("card-banner-text").textContent = t.banner;
-  $("tl-number").textContent = state.number || "—";
-  $("tl-expiry").textContent = fmtDate(state.expiry);
-  $("tl-klass").textContent = state.klass || "—";
-  setBadge("tl-badge", t.badge);
-  $("tl-dob").textContent = fmtDate(state.dob);
-  $("tl-address").textContent = state.address || "—";
-  $("ti-name").textContent = (state.name || "—").toUpperCase();
-  $("ti-dob").textContent = fmtDate(state.dob);
-  $("ti-address").textContent = state.address || "—";
-  $("ti-cardnum").textContent = num;
-  setCheck("ta-age-dot", "ta-age", adult, "18+ Verified", "Under 18");
-  $("ta-dob").textContent = fmtDate(state.dob);
-  $("ta-years").textContent = age === null ? "—" : age + " years";
-
-  setCheck("vd-status-dot", "vd-status", !expired, "Current", "Expired");
-  setBadge("vd-badge", t.badge);
-  $("vd-proficiency").textContent = t.proficiency;
-  $("vd-issue").textContent = fmtDate(state.issue);
-  const p1end = plusYears(state.issue, 1);
-  $("vd-p1-row").hidden = !(state.type === "probationary" && p1end);
-  $("vd-p1end").textContent = fmtDate(p1end);
-  $("vd-expiry").textContent = fmtDate(state.expiry);
-  $("vd-conditions").textContent = state.conditions ? "C " + state.conditions : "None";
-  $("vd-cardnum").textContent = num;
-  buildBarcode(num);
-
+function fillForm() {
   const f = $("profile-form");
   f.elements["f-name"].value = state.name;
   f.elements["f-dob"].value = state.dob;
@@ -251,74 +196,92 @@ function render() {
   f.elements["f-conditions"].value = state.conditions;
   f.elements["f-expiry"].value = state.expiry;
   f.elements["f-address"].value = state.address;
-
-  setPhoto($("card-photo"), state.name + " licence photo");
-  setPhoto($("profile-photo"), state.name + " profile photo");
 }
 
-function buildQr(seed) {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
+function render() {
+  const t = TYPES[state.type] || TYPES.full;
+  const expired = (daysUntil(state.expiry) ?? 1) < 0;
+  const age = ageInYears(state.dob);
+  const adult = age !== null && age >= 18;
+  const num = cardNumber();
+  const displayName = state.name || "\u2014";
+
+  const status = $("header-status");
+  status.textContent = expired ? "Expired" : "Verified";
+  status.style.color = expired ? "#b91c1c" : "";
+  status.style.background = expired ? "#fdeaea" : "";
+
+  document.querySelectorAll(".licence-card").forEach((c) => c.setAttribute("data-type", state.type));
+
+  $("home-greeting").textContent = "Hi " + (displayName.split(" ")[0] || "there");
+
+  $("card-banner-text").textContent = t.banner;
+  $("cv-name").textContent = displayName.toUpperCase();
+  $("cv-number").textContent = state.number || "\u2014";
+  $("cv-expiry").textContent = fmtDate(state.expiry);
+  $("cv-klass").textContent = state.klass || "\u2014";
+  setBadge("cv-badge");
+  $("cv-dob").textContent = fmtDate(state.dob);
+  $("cv-address").textContent = state.address || "\u2014";
+
+  $("cv-name2").textContent = displayName.toUpperCase();
+  $("ci-number").textContent = state.number || "\u2014";
+  $("ci-cardnum").textContent = num;
+  $("ci-dob").textContent = fmtDate(state.dob);
+  $("ci-address").textContent = state.address || "\u2014";
+
+  setCheck("ca-age-dot", "ca-age", adult, "18+ Verified", "Under 18");
+  $("ca-dob").textContent = fmtDate(state.dob);
+  $("ca-years").textContent = age === null ? "\u2014" : age + " years";
+
+  const refreshed = $("cv-refreshed");
+  if (refreshed) {
+    refreshed.textContent = new Date().toLocaleString("en-AU", {
+      weekday: "short", day: "2-digit", month: "short", year: "numeric",
+      hour: "numeric", minute: "2-digit",
+    }).replace(",", "");
   }
-  const rand = () => {
-    h ^= h << 13; h >>>= 0;
-    h ^= h >>> 17;
-    h ^= h << 5; h >>>= 0;
-    return h / 4294967296;
-  };
-  const size = 21;
-  const grid = new Array(size * size).fill(false);
-  const finder = (ox, oy) => {
-    for (let y = 0; y < 7; y++) {
-      for (let x = 0; x < 7; x++) {
-        const edge = x === 0 || x === 6 || y === 0 || y === 6;
-        const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-        grid[(oy + y) * size + (ox + x)] = edge || core;
-      }
-    }
-  };
-  finder(0, 0);
-  finder(14, 0);
-  finder(0, 14);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const inFinder = (x < 8 && y < 8) || (x >= 13 && y < 8) || (x < 8 && y >= 13);
-      if (!inFinder) grid[y * size + x] = rand() < 0.45;
-    }
-  }
-  const host = $("qr-code");
-  host.innerHTML = "";
-  const frag = document.createDocumentFragment();
-  grid.forEach((on) => {
-    const cell = document.createElement("i");
-    if (!on) cell.style.visibility = "hidden";
-    frag.appendChild(cell);
-  });
-  host.appendChild(frag);
+
+  $("vd-section-title").textContent = (state.klass || "Car") + " Licence detail";
+  setCheck("vd-status-dot", "vd-status", !expired, "Current", "Expired");
+  setBadge("vd-badge");
+  $("vd-proficiency").textContent = t.proficiency;
+  $("vd-issue").textContent = fmtDate(state.issue);
+  const p1end = plusYears(state.issue, 1);
+  $("vd-p1-row").hidden = !(state.type === "probationary" && p1end);
+  $("vd-p1end").textContent = fmtDate(p1end);
+  $("vd-expiry").textContent = fmtDate(state.expiry);
+  $("vd-conditions").textContent = state.conditions ? "C " + state.conditions : "None";
+  $("vd-cardnum").textContent = num;
+  buildBarcode(num);
+
+  fillForm();
+  setPhoto($("card-photo"), displayName + " licence photo");
+  setPhoto($("profile-photo"), displayName + " profile photo");
 }
 
-const APP_PAGES = ["dashboard", "details", "licence", "profile"];
+const TAB_PAGES = ["home", "vehicles", "licence", "payments", "profile"];
 const AUTH_PAGES = ["login", "register", "forgot", "reset", "pin"];
+const SUB_PAGES = ["card", "details", "verify"];
+const ALL_PAGES = [...TAB_PAGES, ...AUTH_PAGES, ...SUB_PAGES];
 
 function showPage(name) {
-  [...APP_PAGES, ...AUTH_PAGES].forEach((p) => {
+  stopQrCountdown();
+  ALL_PAGES.forEach((p) => {
     const el = $("page-" + p);
     if (el) el.hidden = p !== name;
   });
-  $("tabbar").hidden = AUTH_PAGES.includes(name);
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.page === name));
-  if (name === "licence") {
-    hideQr();
-    selectTab("licence");
-  }
+  $("tabbar").hidden = !TAB_PAGES.includes(name);
+  document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.page === name));
+
   if (name === "pin") resetPinEntry();
   if (name === "login") {
     $("login-error").hidden = true;
     $("login-success").hidden = true;
     $("l-email").value = readJSON(REMEMBER_KEY, "");
   }
+  if (name === "card") selectTab("licence");
+  if (name === "verify") startVerify();
   window.scrollTo(0, 0);
 }
 
@@ -353,8 +316,8 @@ function resetPinEntry() {
 }
 
 function updateDots() {
-  document.querySelectorAll("#pin-dots .pin-dot").forEach((d, i) => {
-    d.classList.toggle("filled", i < pinEntry.length);
+  document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, i) => {
+    dot.classList.toggle("filled", i < pinEntry.length);
   });
 }
 
@@ -379,7 +342,7 @@ async function handlePinComplete() {
     }
     await setPinHash(email, await sha256(pin));
     pinFirst = "";
-    showPage("dashboard");
+    showPage("home");
     return;
   }
 
@@ -396,7 +359,7 @@ async function handlePinComplete() {
     setError("pin-error", "Incorrect PIN. " + (3 - pinAttempts) + " attempt" + (3 - pinAttempts === 1 ? "" : "s") + " left.");
     return;
   }
-  showPage("dashboard");
+  showPage("home");
 }
 
 async function signOut() {
@@ -405,26 +368,107 @@ async function signOut() {
   } catch (e) { /* nothing to clear */ }
   pinMode = "verify";
   pinFirst = "";
+  stopQrCountdown();
+  setEditMode(false);
   showPage("login");
 }
 
-function hideQr() {
-  $("qr-result").hidden = true;
-  $("btn-reveal-qr").textContent = "Reveal QR code";
-}
-
 function selectTab(name) {
-  document.querySelectorAll("#card-tabs .tab-pill").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === name);
+  document.querySelectorAll("#card-tabs .tab-pill").forEach((pill) => {
+    pill.classList.toggle("active", pill.dataset.tab === name);
   });
   ["licence", "identity", "age"].forEach((p) => {
     $("tab-" + p).hidden = p !== name;
   });
 }
 
+function setEditMode(editing) {
+  $("vd-view").hidden = editing;
+  $("vd-edit").hidden = !editing;
+  if (editing) fillForm();
+}
+
+function fmtCountdown(total) {
+  const m = Math.floor(total / 60).toString().padStart(2, "0");
+  const s = (total % 60).toString().padStart(2, "0");
+  return m + ":" + s;
+}
+
+function stopQrCountdown() {
+  if (qrTimer) {
+    clearInterval(qrTimer);
+    qrTimer = null;
+  }
+}
+
+function renderVerifyQr() {
+  const host = $("verify-qr");
+  qrSecondsLeft = QR_TTL_SECONDS;
+  $("qr-expiry").textContent = fmtCountdown(qrSecondsLeft);
+  if (window.qrcodeGenerator) {
+    try {
+      const qr = window.qrcodeGenerator(0, "M");
+      qr.addData(VERIFY_URL);
+      qr.make();
+      host.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+      return;
+    } catch (e) { /* fall through to placeholder */ }
+  }
+  let seed = 2166136261;
+  for (let i = 0; i < VERIFY_URL.length; i++) {
+    seed ^= VERIFY_URL.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  const rand = () => {
+    seed ^= seed << 13; seed >>>= 0;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5; seed >>>= 0;
+    return seed / 4294967296;
+  };
+  const size = 25;
+  const cells = [];
+  const finder = (ox, oy) => {
+    for (let y = 0; y < 7; y++) {
+      for (let x = 0; x < 7; x++) {
+        const edge = x === 0 || x === 6 || y === 0 || y === 6;
+        const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+        if (edge || core) cells.push(`M${ox + x},${oy + y}h1v1h-1z`);
+      }
+    }
+  };
+  finder(0, 0);
+  finder(size - 7, 0);
+  finder(0, size - 7);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
+      if (!inFinder && rand() < 0.45) cells.push(`M${x},${y}h1v1h-1z`);
+    }
+  }
+  host.innerHTML =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
+    `<rect width="${size}" height="${size}" fill="#fff"/>` +
+    `<path d="${cells.join("")}" fill="#111"/>` +
+    `</svg>`;
+}
+
+function startVerify() {
+  renderVerifyQr();
+  stopQrCountdown();
+  qrTimer = setInterval(() => {
+    qrSecondsLeft -= 1;
+    if (qrSecondsLeft <= 0) {
+      renderVerifyQr();
+      return;
+    }
+    $("qr-expiry").textContent = fmtCountdown(qrSecondsLeft);
+  }, 1000);
+}
+
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => showPage(tab.dataset.page));
 });
+
 document.querySelectorAll("[data-goto]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.goto;
@@ -437,24 +481,80 @@ document.querySelectorAll("[data-goto]").forEach((btn) => {
   });
 });
 
+document.querySelectorAll("[data-back]").forEach((btn) => {
+  btn.addEventListener("click", () => showPage(btn.dataset.back));
+});
+
 document.querySelectorAll("#card-tabs .tab-pill").forEach((pill) => {
   pill.addEventListener("click", () => selectTab(pill.dataset.tab));
 });
 
-$("btn-reveal-qr").addEventListener("click", () => {
-  if ($("qr-result").hidden) {
-    buildQr((state.number || "0000") + "|" + state.name);
-    $("qr-status").textContent = "Sharing enabled";
-    $("qr-result").hidden = false;
-    $("btn-reveal-qr").textContent = "Hide QR code";
-  } else {
-    hideQr();
-  }
-});
+$("btn-reveal-qr").addEventListener("click", () => showPage("verify"));
 
 $("btn-eye").addEventListener("click", () => {
   const val = $("vd-cardnum");
-  val.textContent = val.textContent.includes("•") ? cardNumber() : "•".repeat(Math.min(8, cardNumber().length || 8));
+  val.textContent = val.textContent.includes("\u2022") ? cardNumber() : "\u2022".repeat(Math.min(8, cardNumber().length || 8));
+});
+
+$("btn-edit-details").addEventListener("click", () => setEditMode(true));
+$("btn-cancel").addEventListener("click", () => setEditMode(false));
+
+$("profile-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  state = {
+    ...state,
+    name: f.elements["f-name"].value.trim(),
+    dob: f.elements["f-dob"].value,
+    number: f.elements["f-number"].value.trim(),
+    type: f.elements["f-type"].value,
+    klass: f.elements["f-class"].value.trim() || "Car",
+    issue: f.elements["f-issue"].value,
+    conditions: f.elements["f-conditions"].value.trim(),
+    expiry: f.elements["f-expiry"].value,
+    address: f.elements["f-address"].value.trim(),
+  };
+  save();
+  persistToAccount();
+  render();
+  setEditMode(false);
+  const note = $("save-note");
+  note.hidden = false;
+  setTimeout(() => (note.hidden = true), 2000);
+});
+
+function persistToAccount() {
+  const email = currentUser();
+  if (email && accounts()[email]) {
+    const all = accounts();
+    all[email].licence = state;
+    writeJSON(ACCOUNTS_KEY, all);
+  }
+}
+
+$("photo-input").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Please choose an image file.");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.photo = reader.result;
+    save();
+    persistToAccount();
+    render();
+  };
+  reader.readAsDataURL(file);
+});
+
+$("btn-remove-photo").addEventListener("click", () => {
+  state.photo = "";
+  save();
+  persistToAccount();
+  render();
 });
 
 $("login-form").addEventListener("submit", async (e) => {
@@ -511,7 +611,7 @@ $("register-form").addEventListener("submit", async (e) => {
   f.reset();
   showPage("login");
   $("l-email").value = email;
-  $("login-success").textContent = "Account created ✓. Sign in to continue.";
+  $("login-success").textContent = "Account created \u2713. Sign in to continue.";
   $("login-success").hidden = false;
 });
 
@@ -552,7 +652,7 @@ $("reset-form").addEventListener("submit", async (e) => {
   f.reset();
   showPage("login");
   $("l-email").value = email;
-  $("login-success").textContent = "Password reset ✓. Sign in with your new password.";
+  $("login-success").textContent = "Password reset \u2713. Sign in with your new password.";
   $("login-success").hidden = false;
 });
 
@@ -571,65 +671,14 @@ document.querySelectorAll("#pin-pad button").forEach((btn) => {
 
 $("btn-pin-different").addEventListener("click", signOut);
 
-$("profile-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = e.target;
-  state = {
-    ...state,
-    name: f.elements["f-name"].value.trim(),
-    dob: f.elements["f-dob"].value,
-    number: f.elements["f-number"].value.trim(),
-    type: f.elements["f-type"].value,
-    klass: f.elements["f-class"].value.trim(),
-    issue: f.elements["f-issue"].value,
-    conditions: f.elements["f-conditions"].value.trim(),
-    expiry: f.elements["f-expiry"].value,
-    address: f.elements["f-address"].value.trim(),
-  };
-  save();
-  const email = currentUser();
-  if (email && accounts()[email]) {
-    const all = accounts();
-    all[email].licence = state;
-    writeJSON(ACCOUNTS_KEY, all);
-  }
-  render();
-  const note = $("save-note");
-  note.hidden = false;
-  setTimeout(() => (note.hidden = true), 2000);
-});
-
-$("btn-cancel").addEventListener("click", render);
-
-$("photo-input").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    alert("Please choose an image file.");
-    e.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.photo = reader.result;
-    save();
-    render();
-  };
-  reader.readAsDataURL(file);
-  e.target.value = "";
-});
-
-$("btn-remove-photo").addEventListener("click", () => {
-  state.photo = "";
-  save();
-  render();
-});
-
 $("btn-toggle-demo").addEventListener("click", () => {
   if (!confirm("Reset all details and photo to the demo licence?")) return;
   state = { ...DEMO };
   save();
+  persistToAccount();
   render();
+  setEditMode(false);
+  showPage("home");
 });
 
 $("btn-signout").addEventListener("click", signOut);
